@@ -1,0 +1,30 @@
+# Database files
+*.sql
+*.db
+*.sqlite
+
+# Sensitive configuration files
+config.php
+.env
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
+
+# User uploaded content (if any)
+uploads/
+

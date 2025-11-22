@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musicania</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(g.jpg);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        nav {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-bottom: 2px solid #ef120a;
+            position: relative;
+            z-index: 1000;
+        }
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+            justify-content: space-around;
+        }
+        nav li {
+            display: inline;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        nav a:hover {
+            background-color: #ef120a;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #05000062;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .player .song-info {
+            display: flex;
+            align-items: center;
+        }
+        .player img {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .player img:hover {
+            transform: scale(1.05);
+        }
+        .song-details {
+            margin-left: 20px;
+        }
+        .song-details h3, .song-details p {
+            margin: 5px 0;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .controls button {
+            background-color: #ef120a;
+            border: none;
+            color: rgb(8, 0, 0);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .controls button:hover {
+            background-color: #e7ef07;
+        }
+        .playlist {
+            margin-top: 20px;
+            background-color: #2828287a;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .playlist h2 {
+            margin-bottom: 10px;
+        }
+        .playlist ul {
+            list-style: none;
+            padding: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .playlist ul li {
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            cursor: pointer;
+        }
+        .playlist ul li:hover {
+            background-color: #b91d1d;
+            color: #fff;
+        }
+        .search-bar input {
+            padding: 10px;
+            width: 100%;
+            border: none;
+            border-radius: 50px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            text-align: center;
+        }
+        .modal img {
+            width: 300px;
+            height: 300px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .modal-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+        .close-modal:hover {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="logout.html">Logout</a></li>
+            <li><a href="hollywood.html">Hollywood Songs</a></li>
+            <li><a href="bollywood.html">Bollywood Songs</a></li>
+            <li><a href="play.html" id="view-playlist">View Playlist</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <div class="player">
+            <div class="song-info">
+                <img id="album-art" src="music.png" alt="Album Art" onclick="openModal()">
+                <div class="song-details">
+                    <h3 id="song-title">No song selected</h3>
+                    <p id="song-artist">Select a song to play</p>
+                    <audio id="audio-player" controls>
+                        <source src="" type="audio/mp3">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="prev">Prev</button>
+                <button id="play">Play</button>
+                <button id="next">Next</button>
+                <button id="shuffle">Shuffle</button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="search-bar" placeholder="Search songs...">
+        </div>
+
+        <div class="playlist">
+            <h2>Playlist</h2>
+            <ul id="song-list"></ul>
+        </div>
+
+        <div class="modal" id="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <iframe style="border-radius:12px" id="spotify-embed" src="" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Song {
+            constructor(title, artist, albumArt, filePath, spotifyEmbed) {
+                this.title = title;
+                this.artist = artist;
+                this.albumArt = albumArt;
+                this.filePath = filePath;
+                this.spotifyEmbed = spotifyEmbed;
+            }
+        }
+    
+let songs = [
+new Song("BAD GIRLS", "MIA", "https://c.saavncdn.com/550/Matangi-2013-500x500.jpg", " ", "https://open.spotify.com/embed/track/6nzXkCBOhb2mxctNihOqbb?utm_source=generator"),
+new Song("SNOWMAN", "SIA","data:image/png;base64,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"," ", "https://open.spotify.com/embed/track/7uoFMmxln0GPXQ0AcCBXRq?utm_source=generator"),
+new Song("PERFECT", "EDSHEEREN", "perfect.jpg"," ","https://open.spotify.com/embed/track/0tgVpDi06FyKpA1z0VMD4v?utm_source=generator"),
+new Song("UNTIL I FOUND YOU", "STEPHAN", "until i found you.jpeg", " ", "https://open.spotify.com/embed/track/1Y3LN4zO1Edc2EluIoSPJN?utm_source=generator"),
+new Song("LEMON TREE", "FOOL'S GARDEN","download.jpg","", "https://i.scdn.co/image/ab67616d0000b273b710737c348005b72fcc5284", " ", ""),
+new Song("WEST COAST", "LANA DEL REY","","","https://open.spotify.com/embed/track/5Y6nVaayzitvsD5F7nr3DV?utm_source=generator"),
+new Song("BORN TO DIE", "LANA DEL REY","","","https://open.spotify.com/embed/track/4Ouhoi2lAhrLJKFzUqEzwl?utm_source=generator"),
+new Song("RIDE", "LANA DEL REY","","","https://open.spotify.com/embed/track/7yFMhCJOsH7khgpdnyrZAZ?utm_source=generator"),
+new Song("STARBOY", "THE WEEKND","","","https://open.spotify.com/embed/track/7MXVkk9YMctZqd1Srtv4MB?utm_source=generator"),
+new Song("STARBOY", "THE WEEKND","","","https://open.spotify.com/embed/track/7MXVkk9YMctZqd1Srtv4MB?utm_source=generator"),
+new Song("CAN'T FEEL MY FACE", "THE WEEKND","","","https://open.spotify.com/embed/track/22VdIZQfgXJea34mQxlt81?utm_source=generator"),
+new Song("IN THE NIGHT", "THE WEEKND","","","https://open.spotify.com/embed/track/25KybV9BOUlvcnv7nN3Pyo?utm_source=generator"),
+new Song("BACK TO YOU", "SELENA GOMEZ","","","https://open.spotify.com/embed/track/514rhnksEwHUh6LxXsQ4Y9?utm_source=generator"),
+new Song("HANDS TO MYSELF", "SELENA GOMEZ","https://open.spotify.com/embed/track/3CJvmtWw2bJsudbAC5uCQk?utm_source=generator"),
+new Song("BAD LIAR", "SELENA GOMEZ","","","https://open.spotify.com/embed/track/2fZQIJew3nkNe99s2PKzul?utm_source=generator"),
+new Song("IT AIN'T ME", "SELENA GOMEZ","","","https://open.spotify.com/embed/track/3eR23VReFzcdmS7TYCrhCe?utm_source=generator "),
+new Song("SUMMERTIME SADNESS", "LANA DEL REY","","","https://open.spotify.com/embed/track/3BJe4B8zGnqEdQPMvfVjuS?utm_source=generator"),
+new Song("YOUNG AND BEAUTIFUL", "LANA DEL REY","","","https://open.spotify.com/embed/track/2nMeu6UenVvwUktBCpLMK9?utm_source=generator"),
+new Song("LOVE", "LANA DEL REY","","","https://open.spotify.com/embed/track/2Kerz9H9IejzeIpjhDJoYG?utm_source=generator"),
+
+
+
+        ];
+    
+        let currentSongIndex = 0;
+
+        function loadSongs() {
+            const songList = document.getElementById('song-list');
+            songs.forEach((song, index) => {
+                const li = document.createElement('li');
+                li.textContent = `${song.title} - ${song.artist}`;
+                li.onclick = () => playSong(index);
+                songList.appendChild(li);
+            });
+        }
+    
+        function playSong(index) {
+            currentSongIndex = index;
+            const song = songs[index];
+            document.getElementById('song-title').textContent = song.title;
+            document.getElementById('song-artist').textContent = song.artist;
+            document.getElementById('audio-player').src = song.filePath;
+            document.getElementById('album-art').src = song.albumArt;
+            const audioPlayer = document.getElementById('audio-player');
+            audioPlayer.play();
+            document.getElementById('spotify-embed').src = song.spotifyEmbed;
+        }
+
+        function openModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = "flex";
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = "none";
+        }
+
+        document.getElementById('prev').onclick = () => {
+            currentSongIndex = (currentSongIndex > 0) ? currentSongIndex - 1 : songs.length - 1;
+            playSong(currentSongIndex);
+        };
+
+        document.getElementById('next').onclick = () => {
+            currentSongIndex = (currentSongIndex + 1) % songs.length;
+            playSong(currentSongIndex);
+        };
+
+        document.getElementById('play').onclick = () => {
+            const audioPlayer = document.getElementById('audio-player');
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+            } else {
+                audioPlayer.pause();
+            }
+        };
+
+        document.getElementById('shuffle').onclick = () => {
+            currentSongIndex = Math.floor(Math.random() * songs.length);
+            playSong(currentSongIndex);
+        };
+
+        document.getElementById('search-bar').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const songItems = document.querySelectorAll('#song-list li');
+            songItems.forEach(item => {
+                if (item.textContent.toLowerCase().includes(query)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        window.onload = loadSongs;
+    </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musicania</title>
+    <style>
+        /* Your existing CSS styles here... */
+
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(g.jpg);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        nav {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-bottom: 2px solid #ef120a;
+            position: relative;
+            z-index: 1000;
+        }
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+            justify-content: space-around;
+        }
+        nav li {
+            display: inline;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        nav a:hover {
+            background-color: #ef120a;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #05000062;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .player .song-info {
+            display: flex;
+            align-items: center;
+        }
+        .player img {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .player img:hover {
+            transform: scale(1.05);
+        }
+        .song-details {
+            margin-left: 20px;
+        }
+        .song-details h3, .song-details p {
+            margin: 5px 0;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .controls button {
+            background-color: #ef120a;
+            border: none;
+            color: rgb(8, 0, 0);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .controls button:hover {
+            background-color: #e7ef07;
+        }
+        .playlist {
+            margin-top: 20px;
+            background-color: #2828287a;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .playlist h2 {
+            margin-bottom: 10px;
+        }
+        .playlist ul {
+            list-style: none;
+            padding: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .playlist ul li {
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            cursor: pointer;
+        }
+        .playlist ul li:hover {
+            background-color: #b91d1d;
+            color: #fff;
+        }
+        .search-bar input {
+            padding: 10px;
+            width: 100%;
+            border: none;
+            border-radius: 50px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            text-align: center;
+        }
+        .modal img {
+            width: 300px;
+            height: 300px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .modal-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+        .close-modal:hover {
+            color: red;
+        }
+        .section {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="logout.html">Logout</a></li></a></li>
+            <li><a href="hollywood.html">Hollywood Songs</a></li>
+            <li><a href="bollywood.html">Bollywood Songs</a></li>
+            <li><a href="play.html" id="view-playlist">View Playlist</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <div class="player">
+            <div class="song-info">
+                <img id="album-art" src="music.png" alt="Album Art" onclick="openModal()">
+                <div class="song-details">
+                    <h3 id="song-title">No song selected</h3>
+                    <p id="song-artist">Select a song to play</p>
+                    <audio id="audio-player" controls>
+                        <source src="" type="audio/mp3">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="prev">Prev</button>
+                <button id="play">Play</button>
+                <button id="next">Next</button>
+                <button id="shuffle">Shuffle</button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="search-bar" placeholder="Search songs...">
+        </div>
+
+        <div class="playlist">
+            <h2>Playlist</h2>
+            <ul id="song-list"></ul>
+        </div>
+
+        <div class="modal" id="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <iframe style="border-radius:12px" id="spotify-embed" src="" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Song {
+            constructor(title, artist, albumArt, filePath, spotifyEmbed) {
+                this.title = title;
+                this.artist = artist;
+                this.albumArt = albumArt;
+                this.filePath = filePath;
+                this.spotifyEmbed = spotifyEmbed;
+            }
+        }
+
+        let songs = [
+            new Song("Khoobsurat (From 'Stree 2')", "Sachin-Jigar, Vishal Mishra, Amitabh Bhattacharya", " ", " ", "https://open.spotify.com/embed/track/1o8YPl0hyGbpRcHplXNvsm?utm_source=generator"),
+            new Song("Tauba Tauba (From 'Bad Newz')", "Karan Aujla"," ", " ", "https://open.spotify.com/embed/track/16kiQQ4BoLHDyj5W2fkfNK?utm_source=generator"),
+new Song("Sajni (From 'Laapataa Ladies')", "Ram Sampath", " ", " ", "https://open.spotify.com/embed/track/5zCnGtCl5Ac5zlFHXaZmhy?utm_source=generator"),
+new Song("Zaroorat Se Zyada", "Amaal Mallik, Arijit Singh, Kunaal Vermaa", " ", " ", "https://open.spotify.com/embed/track/7sZ8Bb32XksNUci79dA7RI?utm_source=generator"),
+new Song("O Maahi (From 'Dunki')", "Pritam", " ", " ", "https://open.spotify.com/embed/track/0qQ4IdhjzNr0gJhdMTf2n3?utm_source=generator"),
+new Song("Ve Kamleya (From 'Rocky Aur Rani Kii Prem Kahaani')", "Pritam, Arijit Singh, Shreya Ghoshal, Shadab Faridi, Altamash Faridi, Amitabh Bhattacharya", " ", " ", "https://open.spotify.com/embed/track/6EivvaEepVTjmDde43eGiB?utm_source=generator"),
+new Song("Dheere Dheere (From 'Devara Part 1')", "Anirudh Ravichander", " ", " ", "https://open.spotify.com/embed/track/6qt4ymZNCvIFtlCrcSBPrg?utm_source=generator"),
+new Song("Rabb Warga", "Abhijeet Srivastava, Jubin Nautiyal, Shayra Apoorva", " ", " ", "https://open.spotify.com/embed/track/2KeUpfBTRy7RTHEdGUmOZU?utm_source=generator"),
+new Song("Satranga (From 'ANIMAL')", "Arjit Singh", " ", " ", "https://open.spotify.com/embed/track/3yHyiUDJdz02FZ6jfUbsmY?utm_source=generator"),
+new Song("Chaleya (From 'Jawan')", "Anirudh Ranvichander", " ", " ", "https://open.spotify.com/embed/track/4nc6XiUze2Yh7wFueGOPv7?utm_source=generator"),
+new Song("Pehle Bhi Main", "Raghav Chaitanya, Pritam", " ", " ", "https://open.spotify.com/embed/track/7yDHHVKLbvDmVw1XXhDDIO?utm_source=generator"),
+new Song("Naseeb Se", "Payal Dev, Vishal Mishra", " ", " ", "https://open.spotify.com/embed/track/3dpM3ijJz0vGzbkh5DcMXz?utm_source=generator"),
+new Song("Ki Honda Pyaar (Arijit Singh Version)", "Arijit Singh", " ", " ", "https://open.spotify.com/embed/track/0gv92yge8VqR7g9cCEkrlf?utm_source=generator"),
+new Song("Humdum (From 'Savi A Bloody Housewife')", "Vishal Mishra", " ", " ", "https://open.spotify.com/embed/track/4bbPpYTbW5rAoh1BIW83hc?utm_source=generator"),
+new Song("Mast Malang Jhoom", "Vishal Mishra, Arijit Singh, Nikhita Gandhi", " ", " ", "https://open.spotify.com/embed/track/3Z1Fkfep13G4dtOWT26bSs?utm_source=generator"),
+new Song("Dil Diyan Gallan", "Vishal-Shekhar, Atif Aslam, Irshad Kamil", " ", " ", "https://open.spotify.com/embed/track/5MnAi6ZF7cE8pAz7wYr9Ta?utm_source=generator"),     
+new Song("Dost Banke", "Gurnaar, Rahat Fateh Ali Khan, Kartik Dev", " ", " ", "https://open.spotify.com/embed/track/2k0D2OXWXwuwBPXLQQYmZx?utm_source=generator"),
+        new Song("Tum Hi Aana (From 'Marjaavaan')", "Payal Dev, Jubin Nautiyal, Kunaal Verma", " ", " ", "https://open.spotify.com/embed/track/6E9UwSfT80age2xknoMS7Y?utm_source=generator"),
+        new Song("Gallan Goodiyaan", "Diljit Dosanjh, Badshah, Shreya Ghoshal", "ice.jpeg", " ", "https://open.spotify.com/embed/track/7hNYvX0qAKrxtVr1jGDmvR?utm_source=generator"),	
+new Song("Badtameez Dil", "Benny Dayal", "ice.jpeg", " ", "https://open.spotify.com/embed/track/4eu27jAU2bbnyHUC3G75U8?utm_source=generator"),	
+new Song("Abhi toh Party Shuru Hui Hai.", "Badshah, Aastha Gill", "ice.jpeg", " ", "https://open.spotify.com/embed/track/0rUN8ascPVT9iiLzC5ocPw?utm_source=generator"),	
+new Song("The Hook Up Song", "Neha Kakkar, Shekhar Ravjiani", "ice.jpeg", " ", "https://open.spotify.com/embed/track/0jv4qem3hOqUuC6TroAx0y?utm_source=generator"),	
+new Song("Dil Chori", "Yo Yo Honey Singh, Simar Kaur", "ice.jpeg", " ", "https://open.spotify.com/embed/track/6zojSFiUNySBy3Kd1JVCXb?utm_source=generator"),	
+new Song("Jai Jai Shivshankar", "Vishal Dadlani, Benny Dayal", "ice.jpeg", " ", "https://open.spotify.com/embed/track/6lfSsCL894Qw15xbt7cSUy?utm_source=generator"),	
+new Song("Koi Kahe Kehta Rahe", "Shankar Mahadevan, Kunal Ganjawala, Shaan", "ice.jpeg", " ", "https://open.spotify.com/embed/track/5zKRKQwLVBT1WDJE7XJrnm?utm_source=generator"),
+	new Song("Koi Kahe Kehta Rahe", "Shankar Mahadevan, Kunal Ganjawala, Shaan", "ice.jpeg", " ", "https://open.spotify.com/embed/track/5zKRKQwLVBT1WDJE7XJrnm?utm_source=generator"),
+new Song("Tareefan", "Badshah, QARAN", "ice.jpeg", " ", "https://open.spotify.com/embed/track/2SN54RFfaafTk7TE1n1Na4?utm_source=generator"),	
+new Song("Chal Wahan Jaate Hain", "Asha Bhosle, Javed Jaffrey", "ice.jpeg", " ", "https://open.spotify.com/embed/track/4FamnSE42MmMSayJiEk3OC?utm_source=generator"),	
+new Song("Pehla Nasha", "Udit Narayan, Sadhana Sargam", "ice.jpeg", " ", "https://open.spotify.com/embed/track/6cCSo8zu3bRck519ZqRGfk?utm_source=generator"),	
+new Song("Chhod Diya", "Arijit Singh", "ice.jpeg", " ", "https://open.spotify.com/embed/track/0UWw7weI7mGNshTzRjeBd4?utm_source=generator"),	
+new Song("Mungda", "Jyotica Tangri, Shaan, and Subhro Ganguly", "ice.jpeg", " ", "https://open.spotify.com/embed/track/7nY0GX6LDCPc0aBMTEO1cR?utm_source=generator"),	
+new Song("Chogada", " ", "ice.jpeg", " ", "https://open.spotify.com/embed/track/4ymPEyiXabTe1NO8q8EFxG?utm_source=generator"),	
+new Song("Ghungroo", "Arijit Singh, Shashaa Tirupati", "ice.jpeg", " ", "https://open.spotify.com/embed/track/0WdbnNKO0Jt4BZACSDQh44?utm_source=generator"),	
+new Song("Kamariya", "Darshan Raval", "ice.jpeg", " ", "https://open.spotify.com/embed/track/5HJvDTnAaDWqhsE841I1QR?utm_source=generator"),	
+new Song("Kar Gayi Chull", "Badshah, Fazilpuria, Sukriti Kakar, Neha Kakkar", "ice.jpeg", " ", "https://open.spotify.com/embed/track/3BhjbaGeI7E0CiIjctfdD3?utm_source=generator"),	
+
+
+        ];
+
+        let selectedSongs = [];
+
+        function renderSongList() {
+            const songListElement = document.getElementById('song-list');
+            songListElement.innerHTML = '';
+            songs.forEach((song, index) => {
+                const li = document.createElement('li');
+                li.textContent = `${song.title} - ${song.artist}`;
+                li.onclick = () => selectSong(index);
+                songListElement.appendChild(li);
+            });
+        }
+
+        function selectSong(index) {
+            const song = songs[index];
+            document.getElementById('song-title').textContent = song.title;
+            document.getElementById('song-artist').textContent = song.artist;
+            document.getElementById('audio-player').querySelector('source').src = song.filePath; // Set the audio source
+            document.getElementById('audio-player').load(); // Load the new audio file
+            // Add to selectedSongs
+            selectedSongs.push(song);
+            localStorage.setItem('selectedSongs', JSON.stringify(selectedSongs)); 
+            alert(`${song.title} added to playlist!`);
+        }
+
+        function openModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = 'flex';
+            document.getElementById('spotify-embed').src = ''; // Set to the appropriate embed link
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+        
+
+        renderSongList();
+
+        
+    </script>
+</body>
+</html>

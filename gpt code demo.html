@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musicania</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(g.jpg);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #05000062;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .player .song-info {
+            display: flex;
+            align-items: center;
+        }
+        .player img {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .player img:hover {
+            transform: scale(1.05);
+        }
+        .song-details {
+            margin-left: 20px;
+        }
+        .song-details h3, .song-details p {
+            margin: 5px 0;
+        }
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .controls button {
+            background-color: #ef120a;
+            border: none;
+            color: rgb(8, 0, 0);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .controls button:hover {
+            background-color: #e7ef07;
+        }
+        .playlist {
+            margin-top: 20px;
+            background-color: #2828287a;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .playlist h2 {
+            margin-bottom: 10px;
+        }
+        .playlist ul {
+            list-style: none;
+            padding: 0;
+        }
+        .playlist ul li {
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            cursor: pointer;
+        }
+        .playlist ul li:hover {
+            background-color: #b91d1d;
+            color: #fff;
+        }
+        .search-bar input {
+            padding: 10px;
+            width: 100%;
+            border: none;
+            border-radius: 50px;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            text-align: center;
+        }
+        .modal img {
+            width: 300px;
+            height: 300px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .modal-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+}
+.close-modal:hover {
+    color: red;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="player">
+            <div class="song-info">
+                <img id="album-art" src="music.png" alt="Album Art" onclick="openModal()">
+                <div class="song-details">
+                    <h3 id="song-title">No song selected</h3>
+                    <p id="song-artist">Select a song to play</p>
+                    <audio id="audio-player" controls>
+                        <source src="" type="audio/mp3">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+            </div>
+            <div class="controls">
+                <button id="prev">Prev</button>
+                <button id="play">Play</button>
+                <button id="next">Next</button>
+                <button id="shuffle">Shuffle</button>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="search-bar" placeholder="Search songs...">
+        </div>
+
+        <div class="playlist">
+            <h2>Playlist</h2>
+            <ul id="song-list"></ul>
+        </div>
+
+        <div class="modal" id="modal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <img id="modal-album-art" src="music.png" alt="Album Art">
+                <div class="modal-controls">
+                    <button id="modal-prev">Prev</button>
+                    <button id="modal-play">Play</button>
+                    <button id="modal-next">Next</button>
+                    <button id="modal-shuffle">Shuffle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class Song {
+            constructor(title, artist, albumArt, filePath) {
+                this.title = title;
+                this.artist = artist;
+                this.albumArt = albumArt;
+                this.filePath = filePath;
+            }
+        }
+
+        let songs = [
+            new Song("ICE CREAM", "SELENA GOMEZ", "ice.jpeg", "ice.mp3"),
+            new Song("SNOWMAN", "SIA", "snowman.jpg", "SNOW.mp3"),
+            new Song("PERFECT", "EDSHEEREN", "perfect.jpg", "p.mp3"),
+            new Song("UNTIL I FOUND YOU", "STEPHAN", "until i found you.jpeg", "u.mp3"),
+            new Song("WE DON'T TALK ANYMORE", "SELENA GOMEZ & CHARLIE PUTH", "wdt.jpg"),
+            new Song("THOSE EYES", "NEW WEST", "EYES.jpg"),
+            new Song("CUPID", "FIFTY FIFTY", "CUPID.jpg", "ice.mp3"),
+            
+        ];
+
+        let currentSongIndex = -1; // No song selected initially
+        let audioPlayer = document.getElementById('audio-player');
+
+        function loadSong(song) {
+            document.getElementById('song-title').textContent = song.title;
+            document.getElementById('song-artist').textContent = song.artist;
+            document.getElementById('album-art').src = song.albumArt; 
+            audioPlayer.src = song.filePath;
+            audioPlayer.play();
+            updateModal(song);
+        }
+
+        function openModal() {
+            if (currentSongIndex !== -1) {
+                document.getElementById('modal').style.display = 'flex';
+                loadSong(songs[currentSongIndex]);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            audioPlayer.pause();
+        }
+
+        function updateModal(song) {
+            document.getElementById('modal-album-art').src = song.albumArt;
+        }
+
+        function playNext() {
+            if (currentSongIndex !== -1) {
+                currentSongIndex = (currentSongIndex + 1) % songs.length;
+                loadSong(songs[currentSongIndex]);
+            }
+        }
+
+        function playPrevious() {
+            if (currentSongIndex !== -1) {
+                currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+                loadSong(songs[currentSongIndex]);
+            }
+        }
+
+        function shufflePlaylist() {
+            songs.sort(() => Math.random() - 0.5);
+            currentSongIndex = 0;
+            loadSong(songs[currentSongIndex]);
+        }
+
+        document.getElementById('play').addEventListener('click', () => {
+            if (currentSongIndex !== -1) {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                } else {
+                    audioPlayer.pause();
+                }
+            }
+        });
+
+        document.getElementById('next').addEventListener('click', playNext);
+        document.getElementById('prev').addEventListener('click', playPrevious);
+        document.getElementById('shuffle').addEventListener('click', shufflePlaylist);
+
+        document.getElementById('modal-prev').addEventListener('click', () => {
+            playPrevious();
+            updateModal(songs[currentSongIndex]);
+        });
+        document.getElementById('modal-play').addEventListener('click', () => {
+            if (currentSongIndex !== -1) {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                } else {
+                    audioPlayer.pause();
+                }
+            }
+        });
+        document.getElementById('modal-next').addEventListener('click', () => {
+            playNext();
+            updateModal(songs[currentSongIndex]);
+        });
+        document.getElementById('modal-shuffle').addEventListener('click', shufflePlaylist);
+        
+        // Change song on clicking the modal background
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) {
+                playNext(); // Change to next song on modal click
+                updateModal(songs[currentSongIndex]);
+            }
+        });
+
+        songs.forEach((song, index) => {
+            let li = document.createElement('li');
+            li.textContent = `${song.title} - ${song.artist}`;
+            li.addEventListener('click', () => {
+                currentSongIndex = index;
+                loadSong(song);
+                openModal(); // Open modal when song is selected
+            });
+            document.getElementById('song-list').appendChild(li);
+        });
+
+        // Initial message
+        document.getElementById('song-title').textContent = "No song selected";
+        document.getElementById('song-artist').textContent = "Select a song to play";
+    </script>
+</body>
+</html>

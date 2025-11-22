@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musicania</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(g.jpg);
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        nav {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-bottom: 2px solid #ef120a;
+            position: relative;
+            z-index: 1000;
+        }
+        nav ul {
+            list-style-type: none;
+            padding: 0;
+            display: flex;
+            justify-content: space-around;
+        }
+        nav li {
+            display: inline;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 18px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        nav a:hover {
+            background-color: #ef120a;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            display: none; /* Hide all sections by default */
+            margin-top: 40px;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+        }
+        .active {
+            display: block; /* Show only the active section */
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="homepage.html" onclick="showSection('home')">Home</a></li>
+            <li><a href="demo.html" onclick="showSection('hollywood')">Hollywood Songs</a></li>
+            <li><a href="bollywood.html" onclick="showSection('bollywood')">Bollywood Songs</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <div id="home" class="section active">
+            <h2>Welcome to Musicania</h2>
+            <p>Your one-stop destination for all music!</p>
+        </div>
+
+        <div id="hollywood" class="section">
+            <h2>Hollywood Songs</h2>
+            <ul>
+                <li>Song 1 - Artist 1</li>
+                <li>Song 2 - Artist 2</li>
+                <li>Song 3 - Artist 3</li>
+                <!-- Add more Hollywood songs here -->
+            </ul>
+        </div>
+
+        <div id="bollywood" class="section">
+            <h2>Bollywood Songs</h2>
+            <ul>
+                <li>Bollywood Song 1 - Artist 1</li>
+                <li>Bollywood Song 2 - Artist 2</li>
+                <li>Bollywood Song 3 - Artist 3</li>
+                <!-- Add more Bollywood songs here -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+    </script>
+</body>
+</html>

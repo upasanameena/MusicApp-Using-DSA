@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Playlist - Musicania</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url(https://plus.unsplash.com/premium_photo-1682125493902-5c641d1449b6?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D);
+            color: rgb(0, 6, 6);
+            background-size: cover;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .nav {
+            background-color: #040000;
+            padding: 30px;  
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            float: left; /* Align the link to the left */
+        }
+        .nav a:hover {
+            background-color: #06edf5;
+        }
+        .playlist {
+            background-color: #c45656;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .playlist-name {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .playlist-name input {
+            font-size: 24px;
+            padding: 5px;
+            width: 100%;
+            max-width: 400px;
+            border: none;
+            border-radius: 5px;
+        }
+        .display-title {
+            text-align: center;
+            font-size: 30px;
+            color: rgb(1, 14, 14);
+            margin-bottom: 20px;
+            background-color: azure;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            padding: 10px;
+            border-bottom: 1px solid #0a0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="playlist.html">Go Back</a>
+    </div>
+    
+   
+    
+    <div class="playlist-name">
+        <input type="text" id="playlistTitle" placeholder="Enter playlist name" />
+    </div>
+    
+    <div class="display-title" id="displayTitle"></div> <!-- Display for playlist title -->
+    
+    <div class="playlist">
+        <ul id="playlist"></ul>
+    </div>
+
+    <script>
+        const selectedSongs = JSON.parse(localStorage.getItem('selectedSongs')) || [];
+        const playlistElement = document.getElementById('playlist');
+
+        selectedSongs.forEach(song => {
+            const li = document.createElement('li');
+            li.textContent = `${song.title} - ${song.artist}`;
+            playlistElement.appendChild(li);
+        });
+
+        // Load and set the playlist title if available in local storage
+        const playlistTitleInput = document.getElementById('playlistTitle');
+        const displayTitle = document.getElementById('displayTitle');
+
+        // Set the initial value
+        playlistTitleInput.value = localStorage.getItem('playlistTitle') || '';
+        displayTitle.textContent = playlistTitleInput.value; // Update displayed title
+
+        // Save and display the playlist title to local storage when the user changes it
+        playlistTitleInput.addEventListener('input', () => {
+            const title = playlistTitleInput.value;
+            localStorage.setItem('playlistTitle', title);
+            displayTitle.textContent = title; // Update displayed title
+        });
+    </script>
+</body>
+</html>
